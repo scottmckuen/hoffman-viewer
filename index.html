@@ -3107,17 +3107,17 @@ var COMPLETION_GUIDES = {"schemaVersion":1,"sourceSha256":"226355bf7434004255ac0
                 <h3 style={{ color: '#ffd700', fontSize: '14px', letterSpacing: '1px', margin: '0 0 8px 0' }}>
                   DISPLAY
                 </h3>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', marginBottom: '6px' }}>
                   <button className={`toggle-btn ${showPinwheels ? 'active' : ''}`}
-                    aria-pressed={showPinwheels}
                     onClick={() => setPackingMode(showPinwheels ? 'standard' : 'pinwheels')}>
-                    Pinwheels
+                    {showPinwheels ? '← Packing' : 'Pinwheels'}
                   </button>
                   <button className={`toggle-btn ${showCompletion ? 'active' : ''}`}
-                    aria-pressed={showCompletion}
                     onClick={() => { setPackingMode(showCompletion ? 'standard' : 'completion'); setCompletionStep(0); }}>
-                    Completion
+                    {showCompletion ? '← Packing' : 'Completion'}
                   </button>
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                   <button className="toggle-btn" onClick={resetView}
                     title="Return to the starting camera orientation">Reset view</button>
                   {!focusedView && <>
