@@ -2890,7 +2890,7 @@ var COMPLETION_GUIDES = {"schemaVersion":1,"sourceSha256":"226355bf7434004255ac0
       );
     }
 
-    function HoffmanPuzzleViewer() {
+    function HoffmanPuzzleViewer({ packingMode, setPackingMode }) {
       const [A, setA] = useState(1);
       const [B, setB] = useState(1.2);
       const [C, setC] = useState(1.5);
@@ -2899,10 +2899,10 @@ var COMPLETION_GUIDES = {"schemaVersion":1,"sourceSha256":"226355bf7434004255ac0
       const [showVoids, setShowVoids] = useState(true);
       const [showOutline, setShowOutline] = useState(true);
       const [showSeams, setShowSeams] = useState(false);
-      const [showPinwheels, setShowPinwheels] = useState(false);
+      const showPinwheels = packingMode === 'pinwheels';
       const [pinwheelIndex, setPinwheelIndex] = useState(0);
       const [pinwheelView, setPinwheelView] = useState('single');
-      const [showCompletion, setShowCompletion] = useState(false);
+      const showCompletion = packingMode === 'completion';
       const [completionStep, setCompletionStep] = useState(0);
       const [orientation, setOrientation] = useState(() => ViewerRotation.initial.slice());
       const [isDragging, setIsDragging] = useState(false);
@@ -3110,12 +3110,12 @@ var COMPLETION_GUIDES = {"schemaVersion":1,"sourceSha256":"226355bf7434004255ac0
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                   <button className={`toggle-btn ${showPinwheels ? 'active' : ''}`}
                     aria-pressed={showPinwheels}
-                    onClick={() => { setShowPinwheels(!showPinwheels); setShowCompletion(false); }}>
+                    onClick={() => setPackingMode(showPinwheels ? 'standard' : 'pinwheels')}>
                     Pinwheels
                   </button>
                   <button className={`toggle-btn ${showCompletion ? 'active' : ''}`}
                     aria-pressed={showCompletion}
-                    onClick={() => { setShowCompletion(!showCompletion); setShowPinwheels(false); setCompletionStep(0); }}>
+                    onClick={() => { setPackingMode(showCompletion ? 'standard' : 'completion'); setCompletionStep(0); }}>
                     Completion
                   </button>
                   <button className="toggle-btn" onClick={resetView}
@@ -7294,20 +7294,24 @@ var COMPLETION_GUIDES = {"schemaVersion":1,"sourceSha256":"226355bf7434004255ac0
 
     function HoffmanApp() {
       const [page, setPage] = useState('packing');
+      const [packingMode, setPackingMode] = useState('standard');
+      const inFocusedPacking = page === 'packing' && packingMode !== 'standard';
       return (
         <div style={{ fontFamily: "'JetBrains Mono', 'Fira Code', monospace" }}>
           <div style={{
             position: 'sticky', top: 0, zIndex: 10, display: 'flex', justifyContent: 'center',
             gap: '8px', padding: '10px', background: '#0f0f1a', borderBottom: '1px solid #3a3a5a',
           }}>
-            <button className={`toggle-btn ${page === 'packing' ? 'active' : ''}`}
-              onClick={() => setPage('packing')}>Packing</button>
+            <button className={`toggle-btn ${page === 'packing' && !inFocusedPacking ? 'active' : ''}`}
+              onClick={() => { setPackingMode('standard'); setPage('packing'); }}>
+              {inFocusedPacking ? '← Back to packing' : 'Packing'}
+            </button>
             <button className={`toggle-btn ${page === 'factorization' ? 'active' : ''}`}
               onClick={() => setPage('factorization')}>1-Factorization</button>
             <button className={`toggle-btn ${page === 'carrier' ? 'active' : ''}`}
               onClick={() => setPage('carrier')}>Carrier Proof</button>
           </div>
-          {page === 'packing' && <HoffmanPuzzleViewer />}
+          {page === 'packing' && <HoffmanPuzzleViewer packingMode={packingMode} setPackingMode={setPackingMode} />}
           {page === 'factorization' && <FactorizationView />}
           {page === 'carrier' && <CarrierRelayView />}
         </div>
